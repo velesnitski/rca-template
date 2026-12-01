@@ -3,6 +3,46 @@
 All notable changes to this template are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.2.0] — 2026-12-01
+
+Changes driven by an RCA written while the incident was still open, across
+several weeks of partial fixes. Each item closes a gap that showed up in practice.
+
+### Added
+
+- **Current state** (RESOLVED / PARTIALLY FIXED / ONGOING) and **Recurrence** in
+  the Incident Summary. An RCA is often started before the fix is complete.
+- **Verified column** in the Timeline (✅ artifact / ⚠ second-hand), with a rule
+  that second-hand figures never become findings until sourced.
+- **Decision latency**: mark each fork that waited on a decision, and agreed
+  steps that left a meeting without an owner.
+- **Fix Verification** table: each fix, the layer it addresses, the expected
+  recovery and the observed metric under the affected users' real conditions.
+- **Layered causes** guidance: one factor per failing layer, so a fix for one
+  layer is not mistaken for a resolution.
+- Two Chain B patterns: findings **suppressed as "already alerting"**, and
+  signals at the **wrong aggregation level** (component vs segment).
+- **Control comparison** in the Impact section: an unaffected peer segment and
+  known confounders, stated next to each number.
+- Corrective-action checklist: *covers every layer*, *verified under real
+  conditions*; guidance to name **owners by role** in shared documents.
+- Swiss Cheese rows: **Aggregation**, **Incident ownership**, **Fix verification**.
+- `INCIDENT_INPUT.md`: fixes released so far, repeated findings, impact level,
+  and a **Baseline and Control** section.
+- Analysis prompt principles 9–11 and three follow-up prompts: check whether
+  the fix is complete, separate the incident from confounders, audit
+  stakeholder figures.
+- HTML template: Current state and Recurrence in the header, Source and
+  Verified columns, Fix Verification, Detection chain and Swiss Cheese
+  sections, Status column in Impact, dark-mode colours and horizontally
+  scrollable tables for narrow screens.
+
+### Changed
+
+- Analysis prompt output structure grows from eleven to fourteen sections.
+- HTML template sections renumbered: Fix Verification is 2, Key Insight 10,
+  Swiss Cheese 11, Open Questions 12.
+
 ## [1.1.0] — 2026-09-04
 
 Changes driven by running the template against a real incident under a

@@ -68,6 +68,7 @@ See [`examples/example_4_quick_usage.md`](examples/example_4_quick_usage.md) for
 ├── INCIDENT_INPUT.md          # Fill this with your incident data
 ├── RCA_TEMPLATE.md            # The RCA framework and methodology
 ├── RCA_OUTPUT_TEMPLATE.html   # HTML template for Google Docs export
+├── docs/adr/                  # Decisions behind template changes
 ├── examples/
 │   ├── example_1_db_outage.md             # Example: Database container didn't restart
 │   ├── example_2_env_exposure.md          # Example: Dev environment exposed publicly
@@ -128,13 +129,15 @@ The quality of the RCA depends entirely on the quality of input data. Here's wha
 
 This template combines proven techniques:
 
-1. **Timeline Reconstruction** — what happened, in what order, and from which source
-2. **5 Whys Analysis** — two chains: why it happened, and why it went unnoticed
-3. **Fault Tree** — visual mapping of contributing factors, plus the cheapest removable leaf
-4. **Responsibility Matrix** — role-based accountability (not blame)
-5. **Swiss Cheese Model** — which defensive layers failed, with detection split into its links
-6. **Corrective Actions** — prioritized: immediate / short-term / long-term
-7. **Open Questions** — what an INITIAL RCA does not know yet, and who is finding out
+1. **Timeline Reconstruction** — what happened, in what order, from which source, and whether each row is verified
+2. **Fix Verification** — did each fix restore the broken metric under real conditions
+3. **5 Whys Analysis** — two chains: why it happened, and why it went unnoticed
+4. **Fault Tree** — visual mapping of contributing factors, plus the cheapest removable leaf
+5. **Responsibility Matrix** — role-based accountability (not blame)
+6. **Impact with a control** — baseline, an unaffected peer, and confounders removed
+7. **Swiss Cheese Model** — which defensive layers failed, with detection split into its links
+8. **Corrective Actions** — prioritized: immediate / short-term / long-term, one per failing layer
+9. **Open Questions** — what an INITIAL RCA does not know yet, and who is finding out
 
 See [`CHANGELOG.md`](CHANGELOG.md) for what changed between versions and why.
 

@@ -31,6 +31,15 @@ Your principles:
    attribution is the first thing participants correct, and it costs the report its credibility.
 8. Find the cheapest removable leaf. Among the causes whose removal alone would have prevented
    the incident, the lowest-cost one is often not the obvious fix — and it belongs first.
+9. Separate verified from said. A row backed by an artifact you have is verified; a figure or
+   event someone reported without one is not. Unverified claims stay visible but never become
+   findings, impact numbers or the basis of an action until sourced.
+10. Check the aggregation level. Signals usually describe a component (a host, a version, a
+    format); impact often lands on a segment (a region, a tier, a platform). If no control
+    aggregated to the segment, say so — and look for findings dropped as "already alerting".
+11. A fix is a hypothesis until the broken metric recovers under the affected users' real
+    conditions. If it shipped and the metric did not move, another layer is still failing or
+    the fix did not activate — the incident is not resolved.
 ```
 
 ## User Prompt
@@ -40,22 +49,28 @@ Using the RCA template structure below, analyze the incident data I'm providing
 and produce a complete Root Cause Analysis report.
 
 Structure your output as:
-1. Incident Summary (one-line + status INITIAL/FINAL + severity + impact + detection gap
-   + time reference of the sources)
+1. Incident Summary (one-line + status INITIAL/FINAL + current state RESOLVED/PARTIALLY
+   FIXED/ONGOING + severity + impact + detection gap + time reference + recurrence)
 2. Timeline (chronological table; include controls that fired BEFORE anyone reacted;
-   cite the source of each row; attribute to who found/did, not who was informed)
-3. Root Cause (clear statement + contributing factors)
-4. 5 Whys Analysis (table format) — run TWO chains when the detection gap is material:
+   cite the source of each row; mark each row verified or second-hand; attribute to who
+   found/did, not who was informed; mark decision forks and how long each waited)
+3. Fix Verification (each fix: layer it addresses, expected recovery, observed metric,
+   verified under real conditions or not)
+4. Root Cause (clear statement + contributing factors, one factor per failing layer)
+5. 5 Whys Analysis (table format) — run TWO chains when the detection gap is material:
    Chain A "why it became possible", Chain B "why it went unnoticed"
-5. Fault Tree (ASCII diagram) — then name the CHEAPEST removable leaf
-6. Responsibility Matrix (role-based, with severity ratings)
-7. Impact Assessment (by area; mark contested values DISPUTED with both positions
-   and their evidence — do not pick a side without evidence)
-8. Corrective Actions (immediate / short-term / long-term, each with owner;
-   cheapest leaf first; prefer tuning an existing control over adding a new one)
-9. Lessons Learned (went well / went poorly / what was lucky)
-10. Key Insight (2-3 sentences, systemic lesson)
-11. Open Questions (required while INITIAL: what is unknown, what evidence settles it, who owns it)
+6. Detection Chain (one row per signal: existed / fired / classified / delivered /
+   triaged / acted; flag findings suppressed as "already alerting")
+7. Fault Tree (ASCII diagram) — then name the CHEAPEST removable leaf
+8. Responsibility Matrix (role-based, with severity ratings)
+9. Impact Assessment (by area; compare against an unaffected control segment and remove
+   known confounders; mark contested values DISPUTED with both positions and their evidence)
+10. Corrective Actions (immediate / short-term / long-term, each with an owner role;
+    cheapest leaf first; one action per failing layer; prefer tuning an existing control)
+11. Lessons Learned (went well / went poorly / what was lucky)
+12. Key Insight (2-3 sentences, systemic lesson)
+13. Swiss Cheese (layers, including aggregation, ownership and fix verification)
+14. Open Questions (required while INITIAL: what is unknown, what evidence settles it, who owns it)
 
 If the timeline mixes sources (tool logs, chat, tickets, host clocks), state the time
 reference and compute the detection gap from two anchors taken from the SAME source.
@@ -118,6 +133,27 @@ Rank them by cost to remove. Is the cheapest one in the Immediate actions? If no
 A control produced evidence of this problem at [time], but a human acted at [time].
 Walk the chain — existed / fired / classified / delivered / triaged / acted — and name
 the first link that failed. Propose a fix for THAT link only.
+```
+
+### Check whether the fix is complete
+```
+For each fix released so far: which failing layer does it address, which metric should it
+restore, and what did that metric do after release — measured where the affected users are?
+List every layer that still has no fix. Is the incident RESOLVED, PARTIALLY FIXED or ONGOING?
+```
+
+### Separate the incident from confounders
+```
+The impact figure is [X]. Compare it with an unaffected control segment over the same window
+and with known confounders removed ([list them]). How much of the drop remains attributable
+to this incident? State the baseline window and the control used.
+```
+
+### Audit stakeholder figures
+```
+List every number or event in this RCA that comes from what someone said rather than from an
+artifact. For each: who said it, what artifact would confirm it, and whether that artifact
+was found. Move unconfirmed ones out of the findings and into Open Questions.
 ```
 
 ### Export to HTML

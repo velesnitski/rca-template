@@ -14,9 +14,11 @@ Use this template to structure your Root Cause Analysis. Each section serves a s
 | **Time reference** | <!-- e.g. "UTC. Chat timestamps are shown in local time (UTC+2)." See the Timeline note on mixed sources. --> |
 | **Severity** | CRITICAL / HIGH / MEDIUM / LOW |
 | **Impact** | <!-- Business impact in measurable terms --> |
+| **Current state** | RESOLVED / PARTIALLY FIXED / ONGOING <!-- An RCA is often written while the incident is still open. Say so; "resolved" is a claim the Fix Verification table has to back. --> |
 | **Detection Gap** | <!-- Time between incident start and detection --> |
-| **Resolution Time** | <!-- Time between detection and resolution --> |
+| **Resolution Time** | <!-- Time between detection and resolution; for an ongoing incident, "open, N days" --> |
 | **Systems Affected** | <!-- List of affected services/systems --> |
+| **Recurrence** | <!-- Prior incidents with the same cause or the same affected segment, with dates. "None found" is an answer; "not checked" is not. --> |
 
 ---
 
@@ -29,15 +31,29 @@ Reconstruct the chronological sequence of events. Include:
 - When the incident was resolved
 - **Controls that fired before anyone reacted** — a scan that ran, an alert that triggered, a report that was generated but not read. These rows are where the detection gap gets explained.
 
-| Timestamp | Event | Actor | Category | Source |
-|-----------|-------|-------|----------|--------|
-| | | | Trigger / Detection / Action / Resolution | <!-- chat, ticket, log, tool output --> |
+| Timestamp | Event | Actor | Category | Source | Verified |
+|-----------|-------|-------|----------|--------|----------|
+| | | | Trigger / Detection / Action / Resolution | <!-- chat, ticket, log, tool output --> | ✅ primary / ⚠ second-hand |
+
+**Verified.** ✅ means the row is backed by a primary artifact you have seen — the message, the ticket field, the log line, the query result. ⚠ means someone said it and you have not found the artifact. A ⚠ row may stay in the timeline, but it never becomes a finding, a number in the Impact table, or a basis for a corrective action until it is sourced. Figures quoted by stakeholders ("we lose N per day", "failures are up X-fold") are the usual case: record who said it, then look for the measurement.
 
 **Attribution.** The Actor is who *found* or *did* the thing — not who reported it, asked for it, or was informed. "Engineer B found host X infected (Lead A informed, on the call)" is right; crediting the lead is wrong, and it is the first thing the people who were there will correct.
 
 **Mixed time sources.** Tool output is usually UTC; chat and tickets usually show local time; a host's own clock may be neither. State the reference in the summary, and when sources disagree compute the key intervals (detection gap, time to containment) from two anchors taken from the *same* source. A `Z` suffix on a log timestamp is a claim, not a guarantee — verify it against an epoch value before trusting it.
 
 **Key metric:** Time between trigger and detection = detection gap. This is often the most important number in the RCA. If a control produced evidence before a human acted on it, also record **control-to-human time** — the interval between the finding existing and someone reading it. It is frequently the largest single component of the gap.
+
+**Decision latency.** For slow resolutions, also mark every fork where work waited on a decision — a question asked, the answer given — and the interval between them. Several short waits often add up to more than the engineering time. Note any agreed step that left a meeting without an owner; it usually shows up later as "nobody did it".
+
+### 2.1 Fix Verification
+
+Each fix is a hypothesis until the metric that broke comes back. Record what each fix was expected to restore and what was actually observed, measured under the conditions the affected users are in — not only in a test environment.
+
+| Fix | Released | Layer it addresses | Expected recovery | Observed | Verified under real conditions? |
+|-----|----------|--------------------|-------------------|----------|---------------------------------|
+| | | | <!-- metric and target --> | <!-- metric after release --> | <!-- yes / emulated only / not yet --> |
+
+If a fix shipped and the metric did not move, the cause is incomplete: either another layer is still failing, or the fix did not activate for the affected users. Both go to Open Questions.
 
 ---
 
@@ -59,6 +75,8 @@ List all factors that contributed to the incident. Each factor should be categor
 | Factor | Category | Description |
 |--------|----------|-------------|
 | | Configuration / Process / Monitoring / Access Control / Communication | |
+
+**Layered causes.** One trigger can break a service through several independent layers at once (for example, a dependency that becomes unreachable *and* a transport that gets filtered). List each layer as its own factor. A fix for one layer leaves the outcome unchanged while another still fails, which is how an incident survives a "successful" release.
 
 ### 3.3 Five Whys
 
@@ -89,6 +107,11 @@ CHAIN B — why it went unnoticed:    delay   → ... → why the control that s
 ```
 
 Chain B almost always terminates in one of five links: the control did not exist · existed but did not fire · fired but classified the finding below the alert threshold · alerted but nobody owned triage · was triaged but not acted on. Name the exact link — each one has a different fix, and "add more monitoring" is the wrong answer to three of the five.
+
+Two patterns hide inside those links and are easy to miss:
+
+- **Suppressed as known.** A deduplicating alert, digest or bot sees the condition again and drops it because "it is already alerting". The first alert was never triaged, so every later sighting is lost too. This is a delivery failure, however many times the control fired. Ask: *for how long, and how often, was this finding repeated without an owner?*
+- **Wrong aggregation level.** Each signal describes one component (a host, an ad format, an app version, one test location) while the impact sits on a segment (a region, a customer tier, a platform). Every signal looks small, so none is escalated. Ask: *at what level was the impact, and did any control aggregate to that level?*
 
 ### 3.4 Fault Tree
 
@@ -149,6 +172,8 @@ If management has a pre-existing narrative about who is at fault, evaluate it ag
 | Compliance | | | |
 | Team/Morale | | | |
 
+**Separate the incident from everything else.** Before attributing a drop in a business metric to the incident, compare it with a control: an unaffected peer segment (a neighbouring region, another platform, the same period last month), and the same metric with known confounders removed (a partner outage, a seasonal campaign). If the control moved too, part of the drop is not this incident. State the baseline window and the comparison you used next to each number.
+
 **Disputed values.** When two participants assess the same impact differently ("data was taken" vs "no evidence of exfiltration"), do not record both as findings. Mark the cell DISPUTED, state each position with its evidence, and add it to Open Questions. A FINAL RCA carries no disputed values — resolve them, or state explicitly why they cannot be resolved.
 
 ---
@@ -183,6 +208,10 @@ Each action should be:
 - [ ] **Verifiable** — you can confirm it was done
 - [ ] **Tunes before it adds** — if an existing control saw the problem, fixing its threshold, routing or ownership comes before buying a new tool
 - [ ] **Cheapest leaf first** — the lowest-cost change that alone would have blocked the incident is in the Immediate table
+- [ ] **Covers every layer** — if the incident had several failing layers, each one has an action, not only the first one found
+- [ ] **Verified under real conditions** — the action says how it will be checked where the affected users are, not only in a test environment
+
+**Owners in shared documents.** When the RCA will circulate beyond the people involved, name owners by role ("platform lead", "on-call SRE"). The lead assigns the person. This keeps the document about the system and avoids volunteering people who were not in the room.
 
 ---
 
@@ -224,6 +253,9 @@ Which defensive layers exist and which failed?
 | Classification — the finding gets a severity that reflects its risk | | | |
 | Delivery — the finding reaches a human (alert, ticket, report) | | | |
 | Triage — someone owns reading it, with an SLA | | | |
+| Aggregation — signals roll up to the level where impact lands (region, segment, platform) | | | |
+| Incident ownership — one named owner; every agreed step has an assignee | | | |
+| Fix verification — fixes are checked under the affected users' real conditions | | | |
 | Health checks | | | |
 | Backup isolation / encryption | | | |
 | Manual verification | | | |
@@ -240,7 +272,8 @@ Required while Status is INITIAL. Each row names what is unknown, what evidence 
 | | | | |
 
 ### Related Incidents
-<!-- Links or references to similar past incidents -->
+<!-- Links or references to similar past incidents. For each: what was concluded then, and was a preventive action filed?
+     A recurrence after an incident that was closed without one is itself a finding. -->
 
 ### References
 <!-- Links to relevant documentation, runbooks, dashboards -->

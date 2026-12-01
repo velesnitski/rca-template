@@ -37,7 +37,11 @@ Fill in what you know. Approximate times are fine.
 <!-- date/time + how/by whom -->
 
 **When was it RESOLVED?**
-<!-- date/time + what fixed it -->
+<!-- date/time + what fixed it. If it is still open, write "ongoing" — an RCA can be started before the fix. -->
+
+**Fixes released so far and what each one changed:**
+<!-- e.g. "v2.3 (date): moved X to Y — metric Z did not recover". Note whether each fix was
+     checked under the affected users' real conditions or only in a test environment. -->
 
 **Detection gap:**
 <!-- How long between start and detection? -->
@@ -116,6 +120,26 @@ Format:
      When did it fire, what severity did it assign, and when did a human first read it?
      This is usually where the detection gap is explained. -->
 
+**Was any finding repeated without anyone acting on it?**
+<!-- A recurring report line, a digest item, an alert a bot marked "already alerting".
+     How many times, over how many days? -->
+
+**At what level did the impact land, and did any control look at that level?**
+<!-- e.g. "impact: one region / one customer tier; alerts: per host only" -->
+
+---
+
+## Baseline and Control
+
+**Normal level of the affected metric, and the window it was measured over:**
+<!-- e.g. "daily revenue, average of the 14 days before the trigger" -->
+
+**An unaffected peer to compare against:**
+<!-- a neighbouring region, another platform, the same period last month -->
+
+**Known confounders in the same window:**
+<!-- partner outages, campaigns, releases, seasonality -->
+
 ---
 
 ## Disputed Facts
@@ -142,7 +166,7 @@ Where participants disagree on what happened or how bad it was, record each posi
 
 Has something similar happened before?
 
-- [ ] Yes — describe: ___
+- [ ] Yes — describe: ___ (what was concluded then, and was a preventive action filed?)
 - [ ] No
 - [ ] Unknown
 
